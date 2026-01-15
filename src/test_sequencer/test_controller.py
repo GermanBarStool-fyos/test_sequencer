@@ -1,0 +1,141 @@
+import traceback
+from typing import Optional, Union
+from pathlib import Path
+from test_sequencer import sequence_step
+
+from test_sequencer.reporting import REPORT_DIR
+
+
+class TestResult:
+    def __init__(self, name):
+        self.test_name = name
+        self.passing = True
+        self.sequences = []
+        self.device_sn = "example_serial_number"
+        self.drawing_number = "example_drawing_number"
+        self.drawing_rev = "A"
+
+
+    def add_sequence(self, seq):
+        self.sequences.append(seq)
+        if seq.passing == False:
+            self.passing = False
+
+
+class Test:
+    _instance = None
+
+    def __new__(cls):
+        if cls._instance is None:
+            raise RuntimeError(
+                "Test has not been created yet. "
+                "Call Test.create(...) first."
+            )
+        return cls._instance
+
+    def __init__(self):
+        # __init__ will be called every time Test() is invoked,
+        # but we do NOT want to reinitialize.
+        pass
+
+    @classmethod
+    def create(
+        cls,
+        name: str = "Test",
+        report_dir: Union[str, Path] = REPORT_DIR,
+    ):
+        if cls._instance is not None:
+            raise RuntimeError("Test already created")
+
+        self = super().__new__(cls)
+        cls._instance = self
+
+        report_dir = Path(report_dir)
+
+        self.name = name
+        self.result = TestResult(name)
+        self._current_step = None
+        self._sequences = []
+        self._report_path = report_dir / f"test_report_{name}_{self.result.device_sn}.txt"
+
+        self._initialize_report()
+
+        return self
+
+
+    def _initialize_report(self):
+        with open(self._report_path, "w") as report:
+            report.close()
+
+    def _report_line(self, line: str):
+        with open(self._report_path, "a") as report:
+            report.write(line + "\n")
+
+    def register_sequence(self, fn):
+        self._sequences.append(fn)
+
+    def run(self):
+        for seq_fn in self._sequences:
+            seq_result = sequence_step.SequenceResult(seq_fn.__name__)
+            self._current_sequence = seq_result
+
+            seq_result.start()   # ✅ sequence starts
+
+            try:
+                seq_fn()
+            except sequence_step.StopSequence:
+                seq_result.passing = False
+            except Exception:
+                seq_result.passing = False
+                step = sequence_step.StepResult("sequence_exception")
+                step.fail(traceback.format_exc())
+                seq_result.add_step(step)
+            finally:
+                seq_result.end()  # ✅ sequence finishes
+
+            self.result.add_sequence(seq_result)
+
+        self._print_report()
+
+    def _print_report(self):
+        self._report_line("\n" + "=" * 80)
+        self._report_line(f"TEST: {self.result.test_name} -> {self.result.passing}")
+        self._report_line("=" * 80)
+
+        for seq in self.result.sequences:
+            self._report_line(f"\nSEQUENCE: {seq.name} -> {seq.passing}")
+            self._report_line(f"  START    : {seq.start_time}")
+            self._report_line(f"  END      : {seq.end_time}")
+            self._report_line(f"  DURATION : {seq.duration_s:.3f}s")
+
+            for step in seq.steps:
+                self._report_line(f"  STEP: {step.name}")
+                self._report_line(f"    PASSING   : {step.passing}")
+                self._report_line(f"    START    : {step.start_time}")
+                self._report_line(f"    END      : {step.end_time}")
+                self._report_line(f"    DURATION : {step.duration_s:.3f}s")
+
+                if step.measurements:
+                    self._report_line("    MEASUREMENTS:")
+                    for k, v in step.measurements.items():
+                        self._report_line(f"      {k}: {v}")
+
+                if step.logs:
+                    self._report_line("    LOGS:")
+                    for log in step.logs:
+                        self._report_line(f"      - {log}") 
+                if step.assertions:
+                    self._report_line("    ASSERTIONS:")
+                    for assertion in step.assertions:
+                        self._report_line(f"      - NAME      : {assertion.get('name')}")
+                        self._report_line(f"        TYPE      : {assertion.get('type')}")
+                        self._report_line(f"        MEASURED  : {assertion.get('measured_value')}")
+                        self._report_line(f"        THRESHOLD : {assertion.get('threshold')}")
+                        self._report_line(f"        PASS      : {assertion.get('passing_assertion')}")
+                if step.error:
+                    self._report_line("    ERROR:")
+                    self._report_line(step.error)
+
+        self._report_line("\n" + "=" * 80)
+        self._report_line("END OF TEST")
+        self._report_line("=" * 80)

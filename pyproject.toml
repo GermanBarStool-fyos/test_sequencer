@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "test_sequencer"
+version = "0.1.0"
+description = "testing package for automated hw test"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [
+  { name="Michael Jaeger", email="mdmoloney@comcast.net" }
+]
+
+dependencies = [
+  "numpy>=1.26",
+  "pandas>=2.0"
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
