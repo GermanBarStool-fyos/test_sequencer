@@ -6,8 +6,7 @@ from test_sequencer import sequence_step
 from test_sequencer.reporting import REPORT_DIR
 
 class EndTest(Exception):
-    """Signal to immediately end the test run."""
-    pass
+    """Abort entire test"""
 
 class TestResult:
     def __init__(self, name):
@@ -89,10 +88,15 @@ class Test:
                 seq_fn()
             except sequence_step.StopSequence:
                 seq_result.passing = False
-            except EndTest:
+                step = sequence_step.StepResult("sequence aborted")
+                step.fail("Sequence aborted early")
+                seq_result.add_step(step)
+            except EndTest as e:
                 seq_result.passing = False
                 step = sequence_step.StepResult("manual end test")
-                step.fail(traceback.format_exc())
+                step.start()
+                step.fail(str(e))
+                step.end()
                 seq_result.add_step(step)
                 end_test_flag = True
             except Exception:
@@ -101,8 +105,9 @@ class Test:
                 step.fail(traceback.format_exc())
                 seq_result.add_step(step)
             finally:
-                seq_result.end()  # ✅ sequence finishes
+                seq_result.end()
                 self.result.add_sequence(seq_result)
+                self._current_sequence = None
                 if end_test_flag:
                     break
 

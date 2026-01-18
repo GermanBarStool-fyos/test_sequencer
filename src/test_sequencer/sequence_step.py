@@ -4,8 +4,11 @@ from test_sequencer.test_controller import Test
 from test_sequencer.test_utils import AssertionData
 
 
+class StopStep(Exception):
+    """Fail this step but continue sequence"""
+
 class StopSequence(Exception):
-    """Internal control-flow exception."""
+    """Abort the rest of this sequence"""
 
 class StepResult:
     def __init__(self, name):
@@ -73,6 +76,7 @@ def sequence(fn):
 
 def step(fn):
     test = Test()
+
     def wrapper():
         step_result = StepResult(fn.__name__)
         test._current_step = step_result
@@ -80,18 +84,18 @@ def step(fn):
         step_result.start()
         try:
             fn()
+        except StopStep:
+            step_result.fail("Step stopped")
         except Exception:
             step_result.fail(traceback.format_exc())
         finally:
             step_result.end()
             test._current_sequence.add_step(step_result)
+            test._current_step = None
 
-        # Stop sequence execution but DO NOT lose step data
-        if step_result.passing == False:
-            raise StopSequence()
-
-    wrapper.__name__ = fn.__name__  # preserve original function name
+    wrapper.__name__ = fn.__name__
     return wrapper
+
 
 def log(msg):
     test = Test()
