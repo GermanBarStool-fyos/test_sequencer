@@ -4,16 +4,17 @@ from pathlib import Path
 from test_sequencer import sequence_step
 
 from test_sequencer.reporting import REPORT_DIR
+from test_sequencer.reporting.report_generator import export_test_result_to_json
 
 class EndTest(Exception):
     """Abort entire test"""
 
 class TestResult:
-    def __init__(self, name):
+    def __init__(self, name: str, serial_number: str):
         self.test_name = name
         self.passing = True
         self.sequences = []
-        self.device_sn = "example_serial_number"
+        self.device_sn = serial_number
         self.drawing_number = "example_drawing_number"
         self.drawing_rev = "A"
 
@@ -45,6 +46,7 @@ class Test:
         cls,
         name: str = "Test",
         report_dir: Union[str, Path] = REPORT_DIR,
+        serial_number: str = "no_serial_number"
     ):
         if cls._instance is not None:
             raise RuntimeError("Test already created")
@@ -55,22 +57,29 @@ class Test:
         report_dir = Path(report_dir)
 
         self.name = name
-        self.result = TestResult(name)
+        self.result = TestResult(name, serial_number=serial_number)
         self._current_step = None
         self._sequences = []
-        self._report_path = report_dir / f"test_report_{name}_{self.result.device_sn}.txt"
+        self._text_report_path = report_dir / f"test_report_{name}_{self.result.device_sn}.txt"
+        self._json_report_path = report_dir / f"test_report_{name}_{self.result.device_sn}.json"
 
         self._initialize_report()
 
         return self
 
+    @classmethod
+    def destroy(cls):
+        if cls._instance:
+            del cls._instance
+        cls._instance = None # Optional: set back to None for clarity/safety
+
 
     def _initialize_report(self):
-        with open(self._report_path, "w") as report:
+        with open(self._text_report_path, "w") as report:
             report.close()
 
     def _report_line(self, line: str):
-        with open(self._report_path, "a") as report:
+        with open(self._text_report_path, "a") as report:
             report.write(line + "\n")
 
     def register_sequence(self, fn):
@@ -140,7 +149,10 @@ class Test:
                 self._report_line(f"    PASSING   : {step.passing}")
                 self._report_line(f"    START    : {step.start_time}")
                 self._report_line(f"    END      : {step.end_time}")
-                self._report_line(f"    DURATION : {step.duration_s:.3f}s")
+                if step.duration_s is None:
+                    self._report_line("    DURATION : N/A")
+                else:
+                    self._report_line(f"    DURATION : {step.duration_s:.3f}s")
 
                 if step.measurements:
                     self._report_line("    MEASUREMENTS:")
@@ -166,3 +178,5 @@ class Test:
         self._report_line("\n" + "=" * 80)
         self._report_line("END OF TEST")
         self._report_line("=" * 80)
+
+        export_test_result_to_json(test=self, filepath=self._json_report_path)

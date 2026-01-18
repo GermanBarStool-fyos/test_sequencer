@@ -77,13 +77,13 @@ def sequence(fn):
 def step(fn):
     test = Test()
 
-    def wrapper():
+    def wrapper(*args, **kwargs):
         step_result = StepResult(fn.__name__)
         test._current_step = step_result
 
         step_result.start()
         try:
-            fn()
+            fn(*args, **kwargs)
         except StopStep:
             step_result.fail("Step stopped")
         except Exception:

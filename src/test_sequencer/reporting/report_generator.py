@@ -1,8 +1,9 @@
 import json
 from datetime import datetime
-from typing import Any
-from test_sequencer.test_controller import Test
+from typing import Any, TYPE_CHECKING
 
+if TYPE_CHECKING:
+    from test_sequencer.test_controller import Test
 
 def _dt(dt: Any):
     """Helper: serialize datetime or return None"""
@@ -11,7 +12,7 @@ def _dt(dt: Any):
     return None
 
 
-def export_test_result_to_json(test: Test, filepath: str):
+def export_test_result_to_json(test: "Test", filepath: str):
     """
     Serialize the entire TestResult hierarchy to a JSON file.
     """

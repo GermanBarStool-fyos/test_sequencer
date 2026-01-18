@@ -55,4 +55,3 @@ def ping():
 if __name__ == "__main__":
     file_path = ts.REPORT_DIR / "report.json"
     test.run()
-    ts.export_test_result_to_json(test=test, filepath=file_path)
