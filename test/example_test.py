@@ -41,6 +41,7 @@ def check_current():
 
 @ts.sequence
 def comms():
+    test.end("natural end of test")
     ping()
 
 

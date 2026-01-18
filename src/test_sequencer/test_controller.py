@@ -5,6 +5,9 @@ from test_sequencer import sequence_step
 
 from test_sequencer.reporting import REPORT_DIR
 
+class EndTest(Exception):
+    """Signal to immediately end the test run."""
+    pass
 
 class TestResult:
     def __init__(self, name):
@@ -76,15 +79,22 @@ class Test:
 
     def run(self):
         for seq_fn in self._sequences:
+            end_test_flag = False
             seq_result = sequence_step.SequenceResult(seq_fn.__name__)
             self._current_sequence = seq_result
 
-            seq_result.start()   # ✅ sequence starts
+            seq_result.start()
 
             try:
                 seq_fn()
             except sequence_step.StopSequence:
                 seq_result.passing = False
+            except EndTest:
+                seq_result.passing = False
+                step = sequence_step.StepResult("manual end test")
+                step.fail(traceback.format_exc())
+                seq_result.add_step(step)
+                end_test_flag = True
             except Exception:
                 seq_result.passing = False
                 step = sequence_step.StepResult("sequence_exception")
@@ -92,11 +102,23 @@ class Test:
                 seq_result.add_step(step)
             finally:
                 seq_result.end()  # ✅ sequence finishes
-
-            self.result.add_sequence(seq_result)
+                self.result.add_sequence(seq_result)
+                if end_test_flag:
+                    break
 
         self._print_report()
 
+    def end(self, reason: Optional[str] = None, failing: bool = True):
+        """
+        End the test immediately.
+
+        Can be called from a step or sequence.
+        """
+        if failing:
+            self.result.passing = False
+
+        raise EndTest(reason or "Test ended early")
+    
     def _print_report(self):
         self._report_line("\n" + "=" * 80)
         self._report_line(f"TEST: {self.result.test_name} -> {self.result.passing}")
