@@ -23,7 +23,7 @@ def export_test_result_to_json(test: "Test", filepath: str):
         "test": {
             "name": test_result.test_name,
             "passing": test_result.passing,
-            "device_sn": test_result.device_sn,
+            "serial_number": test_result.serial_number,
             "drawing_number": test_result.drawing_number,
             "drawing_rev": test_result.drawing_rev,
             "sequences": []
