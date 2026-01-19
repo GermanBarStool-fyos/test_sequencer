@@ -20,7 +20,6 @@ def export_test_result_to_json(test: "Test", filepath: str):
     test_result = test.result
 
     data = {
-        "test": {
             "name": test_result.test_name,
             "passing": test_result.passing,
             "serial_number": test_result.serial_number,
@@ -28,7 +27,6 @@ def export_test_result_to_json(test: "Test", filepath: str):
             "drawing_rev": test_result.drawing_rev,
             "sequences": []
         }
-    }
 
     for seq in test_result.sequences:
         seq_data = {
@@ -55,7 +53,7 @@ def export_test_result_to_json(test: "Test", filepath: str):
 
             seq_data["steps"].append(step_data)
 
-        data["test"]["sequences"].append(seq_data)
+        data["sequences"].append(seq_data)
 
     with open(filepath, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
