@@ -56,12 +56,12 @@ class Test:
 
         report_dir = Path(report_dir)
 
-        self.name = name
+        self.name = name.replace(" ","_")
         self.result = TestResult(name, serial_number=serial_number)
         self._current_step = None
         self._sequences = []
-        self._text_report_path = report_dir / f"test_report_{name}_{self.result.device_sn}.txt"
-        self._json_report_path = report_dir / f"test_report_{name}_{self.result.device_sn}.json"
+        self._text_report_path = report_dir / f"test_report_{name}_{self.result.device_sn.replace(" ","_")}.txt"
+        self._json_report_path = report_dir / f"test_report_{name}_{self.result.device_sn.replace(" ","_")}.json"
 
         self._initialize_report()
 
