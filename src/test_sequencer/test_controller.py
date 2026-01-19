@@ -14,7 +14,7 @@ class TestResult:
         self.test_name = name
         self.passing = True
         self.sequences = []
-        self.device_sn = serial_number
+        self.serial_number = serial_number
         self.drawing_number = "example_drawing_number"
         self.drawing_rev = "A"
 
@@ -60,8 +60,8 @@ class Test:
         self.result = TestResult(name, serial_number=serial_number)
         self._current_step = None
         self._sequences = []
-        self._text_report_path = report_dir / f"test_report_{self.name}_{self.result.device_sn.replace(" ","_")}.txt"
-        self._json_report_path = report_dir / f"test_report_{self.name}_{self.result.device_sn.replace(" ","_")}.json"
+        self._text_report_path = report_dir / f"test_report_{self.name}_{self.result.serial_number.replace(" ","_")}.txt"
+        self._json_report_path = report_dir / f"test_report_{self.name}_{self.result.serial_number.replace(" ","_")}.json"
 
         self._initialize_report()
 
