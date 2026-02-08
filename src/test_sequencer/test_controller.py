@@ -87,40 +87,15 @@ class Test:
 
     def start_test(self):
         for seq_fn in self._sequences:
-            end_test_flag = False
-            seq_result = sequence_step.SequenceResult(seq_fn.__name__)
-            self._current_sequence = seq_result
-
-            seq_result.start()
-
             try:
-                seq_fn()
-            except sequence_step.StopSequence:
-                seq_result.passing = False
-                step = sequence_step.StepResult("sequence aborted")
-                step.fail("Sequence aborted early")
-                seq_result.add_step(step)
-            except EndTest as e:
-                seq_result.passing = False
-                step = sequence_step.StepResult("manual end test")
-                step.start()
-                step.fail(str(e))
-                step.end()
-                seq_result.add_step(step)
-                end_test_flag = True
-            except Exception:
-                seq_result.passing = False
-                step = sequence_step.StepResult("sequence_exception")
-                step.fail(traceback.format_exc())
-                seq_result.add_step(step)
-            finally:
-                seq_result.end()
-                self.result.add_sequence(seq_result)
-                self._current_sequence = None
-                if end_test_flag:
-                    break
+                seq_fn(self)
+            except EndTest:
+                break
 
         self._print_report()
+        
+    def sequence(self, name, setup=None, teardown=None):
+        return sequence_step.Sequence(self, name, setup, teardown)
 
     def end(self, reason: Optional[str] = None, failing: bool = True):
         """
