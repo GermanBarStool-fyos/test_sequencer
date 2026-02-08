@@ -68,7 +68,7 @@ class Test:
         return self
 
     @classmethod
-    def destroy(cls):
+    def stop_test(cls):
         if cls._instance:
             del cls._instance
         cls._instance = None # Optional: set back to None for clarity/safety
@@ -85,7 +85,7 @@ class Test:
     def register_sequence(self, fn):
         self._sequences.append(fn)
 
-    def run(self):
+    def start_test(self):
         for seq_fn in self._sequences:
             end_test_flag = False
             seq_result = sequence_step.SequenceResult(seq_fn.__name__)
