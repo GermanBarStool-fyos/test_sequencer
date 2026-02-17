@@ -6,7 +6,10 @@ from .step_assertion import (
     assert_greater_than,
     assert_less_than,
     assert_equal_to,
+    assert_not_equal_to,
     assert_between,
+    assert_is,
+    assert_is_not,
 )
 
 __all__ = [
@@ -20,4 +23,7 @@ __all__ = [
     "assert_less_than",
     "assert_equal_to",
     "assert_between",
+    "assert_not_equal_to",
+    "assert_is",
+    "assert_is_not",
 ]
