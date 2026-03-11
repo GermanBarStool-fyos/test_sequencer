@@ -1,13 +1,15 @@
+import sys
+import asyncio
 import traceback
+from types import SimpleNamespace
 from typing import Optional, Union
 from pathlib import Path
 from test_sequencer import sequence_step
 
+from test_sequencer.exceptions import EndTest
 from test_sequencer.reporting import REPORT_DIR
 from test_sequencer.reporting.report_generator import export_test_result_to_json
 
-class EndTest(Exception):
-    """Abort entire test"""
 
 class TestResult:
     def __init__(self, name: str, serial_number: str):
@@ -17,7 +19,6 @@ class TestResult:
         self.serial_number = serial_number
         self.drawing_number = "example_drawing_number"
         self.drawing_rev = "A"
-
 
     def add_sequence(self, seq):
         self.sequences.append(seq)
@@ -37,8 +38,6 @@ class Test:
         return cls._instance
 
     def __init__(self):
-        # __init__ will be called every time Test() is invoked,
-        # but we do NOT want to reinitialize.
         pass
 
     @classmethod
@@ -46,7 +45,8 @@ class Test:
         cls,
         name: str = "Test",
         report_dir: Union[str, Path] = REPORT_DIR,
-        serial_number: str = "no_serial_number"
+        serial_number: str = "no_serial_number",
+        context=None,
     ):
         if cls._instance is not None:
             raise RuntimeError("Test already created")
@@ -56,23 +56,25 @@ class Test:
 
         report_dir = Path(report_dir)
 
-        self.name = name.replace(" ","_")
+        self.name = name.replace(" ", "_")
         self.result = TestResult(name, serial_number=serial_number)
         self._current_step = None
         self._sequences = []
-        self._text_report_path = report_dir / f"test_report_{self.name}_{self.result.serial_number.replace(" ","_")}.txt"
-        self._json_report_path = report_dir / f"test_report_{self.name}_{self.result.serial_number.replace(" ","_")}.json"
+        self._contexts = [context] if context is not None and not isinstance(context, list) else (context or [])
+        self.ctx = SimpleNamespace()
+        self._store: dict = {}
+        self._text_report_path = report_dir / f"test_report_{self.name}_{self.result.serial_number.replace(' ', '_')}.txt"
+        self._json_report_path = report_dir / f"test_report_{self.name}_{self.result.serial_number.replace(' ', '_')}.json"
 
         self._initialize_report()
-
+        print(f"report location: {self._text_report_path}")
         return self
 
     @classmethod
     def destroy(cls):
         if cls._instance:
             del cls._instance
-        cls._instance = None # Optional: set back to None for clarity/safety
-
+        cls._instance = None
 
     def _initialize_report(self):
         with open(self._text_report_path, "w") as report:
@@ -86,60 +88,147 @@ class Test:
         self._sequences.append(fn)
 
     def run(self):
-        for seq_fn in self._sequences:
-            end_test_flag = False
-            seq_result = sequence_step.SequenceResult(seq_fn.__name__)
-            self._current_sequence = seq_result
+        """Synchronous entry point. Runs the test in a new event loop."""
+        try:
+            asyncio.run(self._run())
+        finally:
+            Test.destroy()
 
-            seq_result.start()
+    async def run_async(self):
+        """Async entry point. Use when already inside a running event loop."""
+        try:
+            await self._run()
+        finally:
+            Test.destroy()
 
+    async def _run(self):
+        # Test-level setup
+        test_entered = []
+        test_setup_failed = False
+
+        for cm_or_factory in self._contexts:
             try:
-                seq_fn()
-            except sequence_step.StopSequence:
-                seq_result.passing = False
-                step = sequence_step.StepResult("sequence aborted")
-                step.fail("Sequence aborted early")
-                seq_result.add_step(step)
-            except EndTest as e:
-                seq_result.passing = False
-                step = sequence_step.StepResult("manual end test")
-                step.start()
-                step.fail(str(e))
-                step.end()
-                seq_result.add_step(step)
-                end_test_flag = True
+                cm = sequence_step._resolve_cm(cm_or_factory)
+                await sequence_step._enter_cm(cm)
+                test_entered.append(cm)
             except Exception:
-                seq_result.passing = False
-                step = sequence_step.StepResult("sequence_exception")
-                step.fail(traceback.format_exc())
-                seq_result.add_step(step)
-            finally:
-                seq_result.end()
-                self.result.add_sequence(seq_result)
-                self._current_sequence = None
-                if end_test_flag:
-                    break
+                self.result.passing = False
+                seq = sequence_step.SequenceResult("test_setup")
+                seq.start()
+                s = sequence_step.StepResult("test_setup_failed")
+                s.start()
+                s.fail("Test setup failed:\n" + traceback.format_exc())
+                s.end()
+                seq.add_step(s)
+                seq.end()
+                self.result.add_sequence(seq)
+                test_setup_failed = True
+                break
+
+        if not test_setup_failed:
+            for seq_fn in self._sequences:
+                end_test_flag = False
+                seq_result = sequence_step.SequenceResult(seq_fn.__name__)
+                self._current_sequence = seq_result
+                seq_result.start()
+
+                seq_contexts = getattr(seq_fn, '_contexts', [])
+                entered = []
+                body_exc_info = (None, None, None)
+
+                try:
+                    # Sequence-level setup
+                    seq_setup_failed = False
+                    for cm_or_factory in seq_contexts:
+                        try:
+                            cm = sequence_step._resolve_cm(cm_or_factory)
+                            await sequence_step._enter_cm(cm)
+                            entered.append(cm)
+                        except Exception:
+                            seq_result.passing = False
+                            s = sequence_step.StepResult("sequence_setup")
+                            s.start()
+                            s.fail("Setup failed:\n" + traceback.format_exc())
+                            s.end()
+                            seq_result.add_step(s)
+                            seq_setup_failed = True
+                            break
+
+                    if not seq_setup_failed:
+                        try:
+                            await seq_fn()
+                        except sequence_step.StopSequence:
+                            seq_result.passing = False
+                            s = sequence_step.StepResult("sequence aborted")
+                            s.fail("Sequence aborted early")
+                            seq_result.add_step(s)
+                            body_exc_info = sys.exc_info()
+                        except EndTest as e:
+                            seq_result.passing = False
+                            s = sequence_step.StepResult("manual end test")
+                            s.start()
+                            s.fail(str(e))
+                            s.end()
+                            seq_result.add_step(s)
+                            end_test_flag = True
+                            body_exc_info = sys.exc_info()
+                        except Exception:
+                            seq_result.passing = False
+                            s = sequence_step.StepResult("sequence_exception")
+                            s.fail(traceback.format_exc())
+                            seq_result.add_step(s)
+                            body_exc_info = sys.exc_info()
+
+                    # Sequence-level teardown
+                    for cm in reversed(entered):
+                        try:
+                            await sequence_step._exit_cm(cm, *body_exc_info)
+                        except Exception:
+                            seq_result.passing = False
+                            s = sequence_step.StepResult("sequence_teardown")
+                            s.start()
+                            s.fail("Teardown failed:\n" + traceback.format_exc())
+                            s.end()
+                            seq_result.add_step(s)
+
+                finally:
+                    seq_result.end()
+                    self.result.add_sequence(seq_result)
+                    self._current_sequence = None
+                    if end_test_flag:
+                        break
+
+        # Test-level teardown
+        for cm in reversed(test_entered):
+            try:
+                await sequence_step._exit_cm(cm, None, None, None)
+            except Exception:
+                self.result.passing = False
+                seq = sequence_step.SequenceResult("test_teardown")
+                seq.start()
+                s = sequence_step.StepResult("test_teardown_failed")
+                s.start()
+                s.fail("Test teardown failed:\n" + traceback.format_exc())
+                s.end()
+                seq.add_step(s)
+                seq.end()
+                self.result.add_sequence(seq)
 
         self._print_report()
 
     def end(self, reason: Optional[str] = None, failing: bool = True):
-        """
-        End the test immediately.
-
-        Can be called from a step or sequence.
-        """
+        """End the test immediately. Can be called from a step or sequence."""
         if failing:
             self.result.passing = False
-
         raise EndTest(reason or "Test ended early")
-    
+
     def _print_report(self):
         self._report_line("\n" + "=" * 80)
-        self._report_line(f"TEST: {self.result.test_name} -> {self.result.passing}")
+        self._report_line(f"TEST: {self.result.test_name} -> {'pass' if self.result.passing else 'fail'}")
         self._report_line("=" * 80)
 
         for seq in self.result.sequences:
-            self._report_line(f"\nSEQUENCE: {seq.name} -> {seq.passing}")
+            self._report_line(f"\nSEQUENCE: {seq.name} -> {'pass' if seq.passing else 'fail'}")
             self._report_line(f"  START    : {seq.start_time}")
             self._report_line(f"  END      : {seq.end_time}")
             self._report_line(f"  DURATION : {seq.duration_s:.3f}s")
@@ -162,7 +251,7 @@ class Test:
                 if step.logs:
                     self._report_line("    LOGS:")
                     for log in step.logs:
-                        self._report_line(f"      - {log}") 
+                        self._report_line(f"      - {log}")
                 if step.assertions:
                     self._report_line("    ASSERTIONS:")
                     for assertion in step.assertions:

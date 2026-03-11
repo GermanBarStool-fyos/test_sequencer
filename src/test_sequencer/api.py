@@ -1,4 +1,4 @@
-from .sequence_step import sequence, step, measure, log
+from .sequence_step import sequence, step, measure, log, store, retrieve
 from .test_controller import Test
 from .reporting.report_generator import export_test_result_to_json
 from .reporting import REPORT_DIR
@@ -14,6 +14,8 @@ __all__ = [
     "step",
     "measure",
     "log",
+    "store",
+    "retrieve",
     "Test",
     "export_test_result_to_json",
     "REPORT_DIR",

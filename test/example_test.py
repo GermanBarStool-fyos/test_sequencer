@@ -4,14 +4,15 @@ import test_sequencer as ts
 # Example Test
 
 test = ts.Test.create(name="example_1_test")
+
 @ts.sequence
-def power_on():
-    check_voltage()
-    check_current()
+async def power_on():
+    await check_voltage()
+    await check_current()
 
 
 @ts.step
-def check_voltage():
+async def check_voltage():
     v = 4.9
     ts.assert_greater_than(
         name="voltage greater than",
@@ -36,22 +37,21 @@ def check_voltage():
 
 
 @ts.step
-def check_current():
+async def check_current():
     ts.measure("current_A", 1.2)
 
 @ts.sequence
-def comms():
+async def comms():
     test.end("natural end of test")
-    ping()
+    await ping()
 
 
 @ts.step
-def ping():
+async def ping():
     ts.log("Pinging device")
     raise RuntimeError("No response")
 
 # Run
 
 if __name__ == "__main__":
-    file_path = ts.REPORT_DIR / "report.json"
     test.run()
