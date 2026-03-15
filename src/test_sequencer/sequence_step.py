@@ -1,21 +1,36 @@
 import sys
-import asyncio
-from datetime import datetime
 import traceback
-from test_sequencer.test_controller import Test
+from datetime import datetime
+from types import TracebackType
+from typing import List, Optional, Tuple, Type
+
+from test_sequencer.exceptions import (
+    EndTest,
+    StopSequence,
+    StopStep,
+)
 from test_sequencer.test_utils import AssertionData
-from test_sequencer.exceptions import StopStep, StopSequence, EndTest
+
+
+def _get_test():
+    """Lazy import to break circular dependency with test_controller."""
+    from test_sequencer.test_controller import Test
+
+    return Test()
+
+
+_ExcInfo = Tuple[Optional[Type[BaseException]], Optional[BaseException], Optional[TracebackType]]
 
 
 class StepResult:
     def __init__(self, name):
         self.name = name
         self.passing = True
-        self.start_time = None
-        self.end_time = None
-        self.duration_s = None
+        self.start_time: Optional[datetime] = None
+        self.end_time: Optional[datetime] = None
+        self.duration_s: Optional[float] = None
         self.error = None
-        self.logs = []
+        self.logs: List[str] = []
         self.measurements = {}
         self.assertions = []
 
@@ -24,7 +39,8 @@ class StepResult:
 
     def end(self):
         self.end_time = datetime.now()
-        self.duration_s = (self.end_time - self.start_time).total_seconds()
+        if self.start_time is not None:
+            self.duration_s = (self.end_time - self.start_time).total_seconds()
 
     def log(self, msg):
         self.logs.append(msg)
@@ -44,9 +60,9 @@ class SequenceResult:
     def __init__(self, name):
         self.name = name
         self.passing = True
-        self.start_time = None
-        self.end_time = None
-        self.duration_s = None
+        self.start_time: Optional[datetime] = None
+        self.end_time: Optional[datetime] = None
+        self.duration_s: Optional[float] = None
         self.steps = []
 
     def start(self):
@@ -54,11 +70,14 @@ class SequenceResult:
 
     def end(self):
         self.end_time = datetime.now()
-        self.duration_s = (self.end_time - self.start_time).total_seconds()
+        if self.start_time is not None:
+            self.duration_s = (self.end_time - self.start_time).total_seconds()
+        else:
+            self.duration_s = 0
 
     def add_step(self, step: StepResult):
         self.steps.append(step)
-        if step.passing == False:
+        if not step.passing:
             self.passing = False
 
 
@@ -75,38 +94,39 @@ def _resolve_cm(obj):
     Pass a callable (lambda or zero-argument function) to get a fresh CM on
     every execution. Pass an already-instantiated CM to reuse the same instance.
 
-      context=lambda: MyDevice()          # fresh instance each run
-      context=lambda: powered_dut(psu)    # fresh generator each run
-      context=MyDevice()                  # shared instance (used as-is)
+    context=lambda: MyDevice()          # fresh instance each run
+    context=lambda: powered_dut(psu)    # fresh generator each run
+    context=MyDevice()                  # shared instance (used as-is)
     """
     return obj() if callable(obj) else obj
 
 
 async def _enter_cm(cm):
     """Enter a sync or async context manager."""
-    if hasattr(cm, '__aenter__'):
+    if hasattr(cm, "__aenter__"):
         return await cm.__aenter__()
     return cm.__enter__()
 
 
 async def _exit_cm(cm, *exc_info):
     """Exit a sync or async context manager."""
-    if hasattr(cm, '__aexit__'):
+    if hasattr(cm, "__aexit__"):
         await cm.__aexit__(*exc_info)
     else:
         cm.__exit__(*exc_info)
 
 
-def sequence(fn=None, *, context=None):
+def sequence(fn=None, *, context=None, end_test_on_fail=False):
     def decorator(fn):
-        test = Test()
+        test = _get_test()
         contexts = _to_context_list(context)
 
         async def wrapper():
             return await fn()
 
         wrapper.__name__ = fn.__name__
-        wrapper._contexts = contexts
+        wrapper._contexts = contexts  # type: ignore[attr-defined]
+        wrapper._end_test_on_fail = end_test_on_fail  # type: ignore[attr-defined]
         test.register_sequence(wrapper)
         return wrapper
 
@@ -115,9 +135,9 @@ def sequence(fn=None, *, context=None):
     return decorator
 
 
-def step(fn=None, *, context=None):
+def step(fn=None, *, context=None, end_test_on_fail=False):
     def decorator(fn):
-        test = Test()
+        test = _get_test()
         contexts = _to_context_list(context)
 
         async def wrapper(*args, **kwargs):
@@ -141,7 +161,7 @@ def step(fn=None, *, context=None):
                         setup_failed = True
                         break
 
-                exc_info = (None, None, None)
+                exc_info: _ExcInfo = (None, None, None)
 
                 # Body phase
                 if not setup_failed:
@@ -169,11 +189,14 @@ def step(fn=None, *, context=None):
 
             finally:
                 step_result.end()
-                test._current_sequence.add_step(step_result)
+                test._current_sequence.add_step(step_result)  # type: ignore[union-attr]
                 test._current_step = None
 
             if reraise is not None:
                 raise reraise
+
+            if end_test_on_fail and not step_result.passing:
+                raise EndTest(f"Step '{fn.__name__}' failed with end_test_on_fail")
 
         wrapper.__name__ = fn.__name__
         return wrapper
@@ -184,22 +207,22 @@ def step(fn=None, *, context=None):
 
 
 def log(msg):
-    test = Test()
+    test = _get_test()
     test._current_step.log(msg)
 
 
 def measure(name, value):
-    test = Test()
+    test = _get_test()
     test._current_step.measure(name, value)
 
 
 def store(key: str, value):
     """Store a value in the test-scoped data store."""
-    test = Test()
+    test = _get_test()
     test._store[key] = value
 
 
 def retrieve(key: str):
     """Retrieve a value from the test-scoped data store."""
-    test = Test()
+    test = _get_test()
     return test._store[key]

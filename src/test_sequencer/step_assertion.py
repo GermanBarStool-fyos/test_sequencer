@@ -1,6 +1,10 @@
 from typing import Any, Callable
+
 from test_sequencer.test_controller import Test
-from test_sequencer.test_utils import AssertionData, AssertionType
+from test_sequencer.test_utils import (
+    AssertionData,
+    AssertionType,
+)
 
 
 class AssertionFailure(Exception):
@@ -31,7 +35,7 @@ def _run_assertion(
     step.measure(key=name, value=value)
 
     try:
-        passing = comparator(value, threshold)
+        passing = bool(comparator(value, threshold))
     except Exception as e:
         passing = False
         step.log(f"Failure during assertion ({name}): {e}")
@@ -52,6 +56,7 @@ def _run_assertion(
         step.log(failure.message)
         if error_on_fail:
             raise failure
+
 
 def assert_greater_than(name, value, threshold, error_on_fail=False):
     _run_assertion(

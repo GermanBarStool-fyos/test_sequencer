@@ -1,8 +1,9 @@
-from typing import Any
+from dataclasses import asdict, dataclass
 from enum import Enum
-from dataclasses import dataclass, asdict
-    
-class AssertionType(Enum):
+from typing import Any
+
+
+class AssertionType(str, Enum):
     GREATER_THAN = "greater_than"
     LESS_THAN = "less_than"
     BETWEEN = "between"
@@ -11,14 +12,15 @@ class AssertionType(Enum):
     IS = "is"
     IS_NOT = "is_not"
 
+
 @dataclass
 class AssertionData:
     name: str
-    type: AssertionType
+    type: str
     measured_value: Any
     threshold: Any
     passing_assertion: bool
-    
+
     def to_dict(self) -> dict:
         """
         Returns a dictionary representation of the AssertionData instance.
