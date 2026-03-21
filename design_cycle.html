@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Electrical Design Review Framework — TE/DE Collaborative Agreement</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #172B4D; max-width: 1100px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 24px; border-bottom: 2px solid #0052CC; padding-bottom: 8px; margin-top: 32px; color: #0052CC; }
+  h2 { font-size: 18px; margin-top: 28px; color: #172B4D; border-bottom: 1px solid #DFE1E6; padding-bottom: 4px; }
+  h3 { font-size: 15px; margin-top: 20px; color: #344563; }
+  p { margin: 8px 0 12px; }
+  ul, ol { margin: 8px 0 12px; padding-left: 24px; }
+  li { margin-bottom: 4px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; font-size: 13px; }
+  th { background: #F4F5F7; color: #172B4D; text-align: left; padding: 8px 10px; border: 1px solid #DFE1E6; font-weight: 600; }
+  td { padding: 7px 10px; border: 1px solid #DFE1E6; vertical-align: top; }
+  tr:nth-child(even) td { background: #FAFBFC; }
+  .info-panel { background: #DEEBFF; border-left: 4px solid #0052CC; padding: 12px 16px; margin: 16px 0; border-radius: 0 4px 4px 0; }
+  .warning-panel { background: #FFFAE6; border-left: 4px solid #FF8B00; padding: 12px 16px; margin: 16px 0; border-radius: 0 4px 4px 0; }
+  .success-panel { background: #E3FCEF; border-left: 4px solid #00875A; padding: 12px 16px; margin: 16px 0; border-radius: 0 4px 4px 0; }
+  .review-header { background: #F4F5F7; border: 1px solid #DFE1E6; padding: 14px 18px; margin: 24px 0 12px; border-radius: 4px; }
+  .review-header h1 { border: none; padding: 0; margin: 0; font-size: 22px; }
+  .review-header .subtitle { font-size: 13px; color: #6B778C; margin-top: 4px; }
+  .sig-table th { width: 50%; }
+  .sig-block { height: 80px; }
+  hr { border: none; border-top: 1px solid #DFE1E6; margin: 32px 0; }
+  .toc-list { background: #F4F5F7; border: 1px solid #DFE1E6; padding: 16px 24px; border-radius: 4px; display: inline-block; min-width: 300px; }
+  .toc-list li { margin-bottom: 6px; }
+  code { background: #F4F5F7; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<h1 style="font-size:28px; border-bottom: 3px solid #0052CC;">Electrical Design Review Framework</h1>
+<p><strong>Document Type:</strong> TE–DE Collaborative Agreement &nbsp;|&nbsp; <strong>Doc No:</strong> [PROJ]-TE-001 &nbsp;|&nbsp; <strong>Rev:</strong> 1.0 &nbsp;|&nbsp; <strong>Date:</strong> ___________</p>
+
+<div class="info-panel">
+<strong>Purpose:</strong> This document defines the phase descriptions, design checkpoints, ownership responsibilities, and exit criteria for each formal design review in the product development lifecycle. It is authored jointly by Test Engineering (TE) and Design Engineering (DE) and serves as a binding agreement between the two disciplines. No review may close without both parties satisfying the exit criteria defined herein.
+</div>
+
+<h2>Contents</h2>
+<div class="toc-list">
+<ol>
+  <li><a href="#program-docs">Program-Level Test Documents</a></li>
+  <li><a href="#halt-hass">HALT and HASS — Placement in the Test Structure</a></li>
+  <li><a href="#tvm">Test Verification Matrix — Structure</a></li>
+  <li><a href="#srr">01 — System Requirements Review (SRR)</a></li>
+  <li><a href="#pdr">02 — Preliminary Design Review (PDR)</a></li>
+  <li><a href="#cdr">03 — Critical Design Review (CDR)</a></li>
+  <li><a href="#trr">04 — Test Readiness Review (TRR)</a></li>
+  <li><a href="#fdr">05 — Final Design Review (FDR)</a></li>
+  <li><a href="#revhistory">Revision History</a></li>
+</ol>
+</div>
+
+<hr>
+
+<!-- ═══ PROGRAM DOCS ═══ -->
+<h1 id="program-docs">Program-Level Test Documents</h1>
+<p>The following documents are referenced throughout all formal reviews. Their maturity at each review gate is defined in the exit criteria for that phase.</p>
+
+<table>
+  <thead>
+    <tr><th>Document</th><th>Introduced At</th><th>Content</th><th>Agreement Required</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Test Verification Matrix (TVM)</strong></td>
+      <td>SRR (first draft); updated at every subsequent review</td>
+      <td>Maps every requirement to a test method, test level, applicable standard, and responsible party. Living document throughout the program.</td>
+      <td>DE provides complete requirements. TE confirms each has a testable method. Joint sign-off at each gate.</td>
+    </tr>
+    <tr>
+      <td><strong>Qualification Test Procedure (QTP)</strong></td>
+      <td>Framework at PDR; complete draft approved at TRR</td>
+      <td>Formal step-by-step test procedure for qualification testing. Includes pass/fail criteria, test configurations, environmental profiles, and data recording requirements.</td>
+      <td>DE reviews for design intent alignment. TE authors and owns. No qualification testing begins without an approved QTP (TRR gate).</td>
+    </tr>
+    <tr>
+      <td><strong>Acceptance Test Procedure (ATP)</strong></td>
+      <td>Draft at CDR; final approved before first unit ships</td>
+      <td>Per-unit production test procedure. Subset of QTP covering functional and critical parametric verification. Customer may review and approve.</td>
+      <td>Customer, DE, and TE approve. Changes require formal ECO. DE confirms ATP covers the production-representative build state.</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<!-- ═══ HALT / HASS ═══ -->
+<h1 id="halt-hass">HALT and HASS — Placement in the Test Structure</h1>
+<p>HALT (Highly Accelerated Life Test) and HASS (Highly Accelerated Stress Screening) - HALT is a discovery tool used to find design margin; HASS is a production screen applied to every unit. Their placement relative to the formal review structure is defined below.</p>
+
+<table>
+  <thead>
+    <tr><th>Activity</th><th>Phase Placement</th><th>Purpose</th><th>TE / DE Agreement Point</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>HALT Plan Review</strong></td>
+      <td>Between CDR and Prototype build</td>
+      <td>Agree stress steps, failure criteria, data logging, and FA disposition process before hardware exists</td>
+      <td>DE accepts HALT as discovery (not pass/fail); TE sets OL/DL capture method</td>
+    </tr>
+    <tr>
+      <td><strong>HALT Execution</strong></td>
+      <td>After Prototype Bring-Up — before FDR</td>
+      <td>Step-stress to find Operating Limits (OL) and Destruct Limits (DL); all failures root-caused</td>
+      <td>Failure analysis reviewed jointly; DE dispositions each finding; changes fed back into FDR configuration</td>
+    </tr>
+    <tr>
+      <td><strong>HALT Margin Report</strong></td>
+      <td>FDR input package</td>
+      <td>Documents OL and DL for all stress axes; confirms design margin above qualification stress levels</td>
+      <td>Both parties sign; HASS profile derivation is based on these margins</td>
+    </tr>
+    <tr>
+      <td><strong>HASS Profile Derivation</strong></td>
+      <td>FDR → start of production</td>
+      <td>Stress levels set to fraction of HALT OL (typically 40–50%); validated by Proof-of-Screen</td>
+      <td>DE concurs on stress levels; TE authors Proof-of-Screen (POS) plan</td>
+    </tr>
+    <tr>
+      <td><strong>Proof-of-Screen (POS)</strong></td>
+      <td>Before first production lot</td>
+      <td>Validate HASS detects seeded faults without consuming excessive product life</td>
+      <td>TE executes; DE reviews seeded fault types and pass/fail criteria</td>
+    </tr>
+    <tr>
+      <td><strong>HASS Production Screen</strong></td>
+      <td>Every production unit</td>
+      <td>Precipitate latent workmanship defects; units failing HASS not shipped without DE disposition</td>
+      <td>Yield tracked; escape rate target agreed; profile changes require joint re-approval</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="warning-panel">
+<strong>Key Agreement:</strong> DE accepts that HALT will stress hardware beyond its specification limits. This is intentional and necessary. TE will not initiate HALT without DE confirmation of safe-state conditions and prior agreement on failure acceptance criteria. HALT findings are DE action items — not test failures.
+</div>
+
+<hr>
+
+<!-- ═══ TVM ═══ -->
+<h1 id="tvm">Test Verification Matrix (TVM) — Template Structure</h1>
+<p>The TVM is the single source of truth linking every requirement to its verification method. It is introduced at SRR, updated at every subsequent review, and baselined at TRR. The columns below define the required structure.</p>
+
+<table>
+  <thead>
+    <tr><th>Req ID</th><th>Requirement Statement</th><th>Test Method</th><th>Test Level</th><th>Applicable Standard</th><th>Responsible Party</th><th>Status</th><th>Rev</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>PWR-001</td><td>Input voltage range: 18–36 VDC</td><td>Measurement + FCO</td><td>ATP, Qual TC</td><td>IEC 60950</td><td>TE</td><td>Planned</td><td>—</td></tr>
+    <tr><td>PWR-002</td><td>Inrush current ≤ 15 A peak</td><td>Oscilloscope capture</td><td>ATP</td><td>Internal spec</td><td>TE</td><td>Planned</td><td>—</td></tr>
+    <tr><td>EMC-001</td><td>Class B conducted emissions</td><td>LISN measurement</td><td>Qualification</td><td>CISPR 32 / MIL-STD-461 CE102</td><td>TE + DE</td><td>Planned</td><td>—</td></tr>
+    <tr><td>THRM-001</td><td>Case temp ≤ 85°C at rated load</td><td>IR survey + thermocouple</td><td>Prototype, Qual</td><td>Internal spec</td><td>TE</td><td>Planned</td><td>—</td></tr>
+    <tr><td>VIB-001</td><td>Operate during 7.7 Grms random vibration</td><td>Random vib + FCO</td><td>Qualification</td><td>MIL-STD-810 Method 514</td><td>TE</td><td>Planned</td><td>—</td></tr>
+    <tr><td>SI-001</td><td>Eye diagram mask compliance — GbE</td><td>Protocol analyzer / scope</td><td>Prototype</td><td>IEEE 802.3</td><td>TE</td><td>Planned</td><td>—</td></tr>
+  </tbody>
+</table>
+<p><em>Status definitions — Planned: identified, not yet executed. In Work: procedure drafted or test ongoing. Complete: executed and results recorded. Waived: formally waived with DE + TE + PM sign-off.</em></p>
+
+<hr>
+
+<!-- ═══════════════════════════════════════════════════
+     REVIEW SECTIONS
+═══════════════════════════════════════════════════ -->
+
+<!-- ─── SRR ─── -->
+<div class="review-header" id="srr">
+  <h1>01 — System Requirements Review (SRR)</h1>
+  <div class="subtitle">Phase gate: Before any design work begins &nbsp;|&nbsp; Gate owner: Joint TE + DE</div>
+</div>
+
+<h2>Phase Description</h2>
+<p>The SRR is the first formal program milestone between TE and DE. No hardware exists and no design decisions have been made. The purpose is to establish a shared, unambiguous set of requirements that are complete, consistent, and — critically from TE's perspective — testable. Every requirement agreed at SRR must have a corresponding verification method in the Test Verification Matrix.</p>
+<p>From the test engineer's perspective, SRR is the opportunity to flag requirements that are vague, immeasurable, or that lack an agreed verification method before the design is locked. A requirement that cannot be tested is a requirement that cannot be verified delivered.</p>
+
+<h2>Ownership Responsibilities</h2>
+<table>
+  <thead><tr><th>Test Engineering</th><th>Design Engineering</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>
+        <ul>
+          <li>Author and present the initial Test Verification Matrix (TVM)</li>
+          <li>Identify all applicable standards and test methods for each requirement</li>
+          <li>Flag any requirement lacking a quantitative acceptance criterion</li>
+          <li>Define test instrumentation capability requirements (bandwidth, accuracy, resolution)</li>
+          <li>Establish the test strategy: qualification levels, environmental profiles, sample quantities</li>
+          <li>Identify customer witness, data delivery, and reporting requirements</li>
+          <li>Document test resource constraints (lab availability, schedule, budget)</li>
+        </ul>
+      </td>
+      <td>
+        <ul>
+          <li>Provide a complete, stable requirements baseline prior to SRR</li>
+          <li>Confirm all requirements have quantitative pass/fail limits</li>
+          <li>Present block diagram, intended operating environments, and use cases</li>
+          <li>Identify all applicable regulatory and customer standards by name and revision</li>
+          <li>Confirm component qualification philosophy (Q-level, COTS, derating policy)</li>
+          <li>Identify all interface requirements (electrical, mechanical, communication)</li>
+          <li>Flag any requirements expected to change and their likely direction</li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Design Checkpoints</h2>
+<ul>
+  <li>Requirements baseline document issued and revision-controlled</li>
+  <li>All requirements are quantitative with defined pass/fail limits — no "shall be adequate" language</li>
+  <li>Environmental and operational profiles defined: temperature range, vibration, altitude, humidity, EMC environment</li>
+  <li>All applicable standards identified by document number and revision</li>
+  <li>TVM Rev A issued: every requirement has a test method, test level, and responsible party assigned</li>
+  <li>Test sample quantities agreed: qualification units, HALT units, HASS screen units, and ATP units</li>
+  <li>Test schedule integrated with design schedule: prototype, qualification, HALT, and HASS dates blocked</li>
+  <li>Customer acceptance criteria and witness test requirements identified</li>
+  <li>Design constraints from test perspective communicated: test point requirements, connector access, BIT coverage</li>
+  <li>Risk register initialized: requirements with high test risk flagged and mitigation strategy identified</li>
+</ul>
+
+<h2>Exit Criteria — SRR</h2>
+<p>Both TE Lead and DE Lead must sign the SRR exit authorization. All of the following must be satisfied:</p>
+<table>
+  <thead><tr><th>#</th><th>Exit Criterion</th><th>Acceptance Standard</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>TVM Rev A issued and accepted by both parties</td><td>Every requirement has a test method, applicable standard, and responsible party. Zero requirements with "analysis only" disposition without written DE + TE agreement.</td></tr>
+    <tr><td>2</td><td>All requirements have quantitative pass/fail limits</td><td>No open items on non-measurable requirements. Any TBD limit has a defined resolution date agreed by DE.</td></tr>
+    <tr><td>3</td><td>Applicable standards list locked</td><td>Document number, revision, and applicability statement for each standard. DE and TE agree on which clauses apply.</td></tr>
+    <tr><td>4</td><td>Test sample quantities agreed and documented</td><td>Qualification, HALT, HASS, and ATP quantities signed off by PM, DE Lead, and TE Lead.</td></tr>
+    <tr><td>5</td><td>Environmental and operational profiles agreed</td><td>Temperature, vibration/shock, humidity, altitude, EMC profiles documented in TVM and consistent with program requirements.</td></tr>
+    <tr><td>6</td><td>Test schedule integrated and approved</td><td>Key test milestones appear on the program master schedule.</td></tr>
+    <tr><td>7</td><td>Test access and BIT requirements communicated to DE</td><td>TE has formally documented test point requirements, connector access, and minimum BIT coverage. DE has acknowledged receipt.</td></tr>
+  </tbody>
+</table>
+
+<h2>Signatures — SRR</h2>
+<table class="sig-table">
+  <thead><tr><th>Test Engineering Lead</th><th>Design Engineering Lead</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="sig-block">Name: ________________________<br><br>Signature: ____________________<br><br>Date: _________________________</td>
+      <td class="sig-block">Name: ________________________<br><br>Signature: ____________________<br><br>Date: _________________________</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<!-- ─── PDR ─── -->
+<div class="review-header" id="pdr">
+  <h1>02 — Preliminary Design Review (PDR)</h1>
+  <div class="subtitle">Phase gate: Architecture established, detail design not yet begun &nbsp;|&nbsp; Gate owner: Joint TE + DE</div>
+</div>
+
+<h2>Phase Description</h2>
+<p>PDR is conducted when the architecture is established but detailed design is not yet complete — block diagrams are available, major component selections are in progress, and the design approach is sufficiently mature to assess risk and testability before committing to schematic detail. No prototype hardware exists at PDR.</p>
+<p>From TE's perspective, PDR is the time to validate that architectural choices are compatible with the test approach, that the design supports the test methods in the TVM, and that the QTP framework is on track. Problems found at PDR are cheap to fix — problems found after layout are not.</p>
+
+<h2>Ownership Responsibilities</h2>
+<table>
+  <thead><tr><th>Test Engineering</th><th>Design Engineering</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>
+        <ul>
+          <li>Present TVM Rev B: test method confirmed for all requirements, no TBD test methods</li>
+          <li>Identify any architectural decisions that create test access problems</li>
+          <li>Issue QTP Rev A (framework): test sequence, environmental profiles, and pass/fail structure defined</li>
+          <li>Review FMEA for test coverage: confirm high-criticality failure modes have detection methods</li>
+          <li>Confirm test equipment capability covers all measurement requirements</li>
+          <li>Review EMC architecture: shielding, cable routing, and filter placement assessed for compliance risk</li>
+          <li>Identify simulation/analysis results that will require bench correlation</li>
+        </ul>
+      </td>
+      <td>
+        <ul>
+          <li>Present system architecture, major partitioning decisions, and block diagram</li>
+          <li>Provide preliminary FMEA with critical and catastrophic failure modes identified</li>
+          <li>Confirm testability features are in architecture: test points, JTAG, BIT, loopback</li>
+          <li>Present power architecture and preliminary thermal analysis</li>
+          <li>Identify components with long lead times or qualification concerns</li>
+          <li>Present interface control drawings (ICDs) for all electrical interfaces</li>
+          <li>Confirm design margins for key parameters (power, thermal, signal integrity)</li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Design Checkpoints</h2>
+<ul>
+  <li>System architecture block diagram issued showing all major functional partitions</li>
+  <li>FMEA Rev A issued: critical and catastrophic failure modes identified with detection method</li>
+  <li>TVM updated to Rev B: all test methods confirmed, no TBD test methods remaining</li>
+  <li>QTP framework (Rev A) issued: test sequence, environmental levels, and duration defined</li>
+  <li>Testability features confirmed in architecture: test points, BIT, JTAG, loopback, monitoring interfaces</li>
+  <li>Preliminary thermal analysis complete: maximum component temperatures within derating requirements</li>
+  <li>EMC strategy defined: shielding, filtering, grounding, cable management approach documented</li>
+  <li>Interface control drawings (ICDs) issued for all electrical interfaces (power, signal, communication)</li>
+  <li>Component qualification plan issued: Q-level strategy, COTS derating approach, long-lead parts identified</li>
+  <li>HALT plan framework issued: intended stress types, step sizes, and failure criteria approach agreed</li>
+  <li>ATP framework outlined: scope, test sequence approach, and customer requirements acknowledged</li>
+  <li>Test schedule reviewed: no changes to key milestones without TE + DE joint agreement</li>
+</ul>
+
+<h2>Exit Criteria — PDR</h2>
+<table>
+  <thead><tr><th>#</th><th>Exit Criterion</th><th>Acceptance Standard</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>TVM Rev B accepted — no TBD test methods</td><td>Every requirement has a confirmed, executable test method. Remaining TBDs are limited to test limits pending final specification, with a resolution date committed by DE.</td></tr>
+    <tr><td>2</td><td>QTP Rev A (framework) issued and reviewed by DE</td><td>Test sequence, environmental profiles, and pass/fail structure reviewed. DE has confirmed test levels are consistent with design intent and margin requirements.</td></tr>
+    <tr><td>3</td><td>FMEA Rev A reviewed by TE for test coverage</td><td>All Critical and Catastrophic failure modes have a corresponding detection method. TE has formally accepted coverage or documented open items.</td></tr>
+    <tr><td>4</td><td>Testability confirmed at architecture level</td><td>Test point locations, BIT coverage, and diagnostic access confirmed. TE has no unresolved objections to testability.</td></tr>
+    <tr><td>5</td><td>EMC strategy reviewed and accepted by TE</td><td>Shielding, filtering, and grounding approach is consistent with EMC test methods in TVM. Risk items documented.</td></tr>
+    <tr><td>6</td><td>HALT plan framework agreed</td><td>Stress types, chamber requirements, step structure, and failure analysis process agreed between DE and TE. Hardware quantity confirmed.</td></tr>
+    <tr><td>7</td><td>ATP scope agreed with customer (if applicable)</td><td>Customer acceptance requirements reviewed. Any customer-specified test content captured in ATP framework.</td></tr>
+    <tr><td>8</td><td>No unresolved requirements conflicts</td><td>Any conflicts or ambiguities flagged at SRR have been resolved and TVM updated accordingly.</td></tr>
+  </tbody>
+</table>
+
+<h2>Signatures — PDR</h2>
+<table class="sig-table">
+  <thead><tr><th>Test Engineering Lead</th><th>Design Engineering Lead</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="sig-block">Name: ________________________<br><br>Signature: ____________________<br><br>Date: _________________________</td>
+      <td class="sig-block">Name: ________________________<br><br>Signature: ____________________<br><br>Date: _________________________</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<!-- ─── CDR ─── -->
+<div class="review-header" id="cdr">
+  <h1>03 — Critical Design Review (CDR)</h1>
+  <div class="subtitle">Phase gate: Authorizes PCB layout and prototype build &nbsp;|&nbsp; Gate owner: Joint TE + DE</div>
+</div>
+
+<h2>Phase Description</h2>
+<p>CDR is the last formal gate before PCB layout is authorized and prototype hardware is built. The design is fully detailed — schematic capture is complete, BOM is nearly final, analysis (WCCA, thermal, signal integrity) is complete, and the FMEA is mature. After CDR closes, design changes require formal impact assessment and rework of affected analyses.</p>
+<p>CDR is the most critical review from TE's perspective. Every design decision made at schematic level directly impacts how hardware can be tested. The TE role at CDR is to sign off that: (a) every requirement in the TVM has a confirmed, executable test method on the as-designed hardware; (b) the design is physically testable — test points exist, probe access is present, BIT coverage is sufficient; (c) the ATP is drafted and reviewed; and (d) no design decision has silently invalidated a test method.</p>
+
+<div class="warning-panel">
+<strong>No PCB layout or prototype build authorization without CDR closure.</strong> Both TE Lead and DE Lead must sign.
+</div>
+
+<h2>Ownership Responsibilities</h2>
+<table>
+  <thead><tr><th>Test Engineering</th><th>Design Engineering</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>
+        <ul>
+          <li>Issue TVM Rev C: all test methods confirmed against final schematic — no open items</li>
+          <li>Issue QTP Rev B (complete draft): all test steps written, pass/fail limits filled in</li>
+          <li>Issue ATP Rev A (draft): all production test steps written against as-designed schematic</li>
+          <li>Perform testability walk-down on schematic: confirm all test points accessible</li>
+          <li>Review WCCA: confirm test instrumentation accuracy does not invalidate pass/fail margins</li>
+          <li>Confirm EMC test configuration (cable harness, load simulation, grounding) is defined</li>
+          <li>Confirm HALT plan is complete and agreed: stress steps, hold durations, FCO at each step</li>
+        </ul>
+      </td>
+      <td>
+        <ul>
+          <li>Issue completed schematic package for TE testability review (all sheets, net names, reference designators)</li>
+          <li>Issue completed WCCA at component tolerance extremes and temperature limits</li>
+          <li>Issue FMEA Rev B (final): all failure modes covered, test detection methods populated</li>
+          <li>Confirm all test point locations, reference designators, and net names on schematic</li>
+          <li>Issue BOM Rev B with derating analysis and qualification status for all components</li>
+          <li>Issue thermal analysis: all component temperatures within derating at worst-case conditions</li>
+          <li>Confirm firmware/software features required for test (BIT, loopback, diagnostic modes) are planned</li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Design Checkpoints</h2>
+<ul>
+  <li>Schematic capture complete — all sheets issued at a controlled revision</li>
+  <li>All test point locations identified on schematic with reference designators and net names</li>
+  <li>WCCA complete: worst-case analysis at temperature extremes, voltage limits, and component tolerance</li>
+  <li>FMEA Rev B complete: all failure modes have detection method; no open critical items</li>
+  <li>BOM Rev B issued: all components with qualification status and derating compliance documented</li>
+  <li>Thermal analysis complete: component temperatures within derating at maximum rated conditions</li>
+  <li>Signal integrity analysis complete for all high-speed interfaces</li>
+  <li>TVM Rev C issued: test methods confirmed against as-designed schematic, no TBD items</li>
+  <li>QTP Rev B (complete draft) issued and reviewed by DE</li>
+  <li>ATP Rev A (draft) issued: all production test steps written</li>
+  <li>EMC test configuration defined: representative cable harness, load simulation, test setup documented</li>
+  <li>BIT functional specification confirmed: coverage, fault codes, and response behaviors documented</li>
+  <li>HALT plan complete and agreed: stress levels, step schedule, FCO procedure, and failure criteria</li>
+  <li>Bring-up procedure written by TE and reviewed by DE prior to prototype build authorization</li>
+  <li>PCB layout design rules for test access reviewed by TE: probe clearances, test point pad sizes</li>
+</ul>
+
+<h2>Exit Criteria — CDR</h2>
+<table>
+  <thead><tr><th>#</th><th>Exit Criterion</th><th>Acceptance Standard</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>TVM Rev C accepted — zero open test methods</td><td>Every requirement has a confirmed test method executable on the as-designed hardware. No waiver of a test method without written DE + TE + PM agreement and documented rationale.</td></tr>
+    <tr><td>2</td><td>QTP Rev B accepted by DE</td><td>All qualification test steps written. Pass/fail limits confirmed consistent with design margins. DE has accepted all test levels as appropriate for the design.</td></tr>
+    <tr><td>3</td><td>ATP Rev A accepted by TE and DE</td><td>All production test steps written. ATP limits consistent with QTP and design specification. Customer-specific requirements incorporated.</td></tr>
+    <tr><td>4</td><td>Testability walk-down complete — no unresolved issues</td><td>TE has confirmed all test points are present, accessible, and can be reached with identified probes. All BIT coverage requirements met. No untested failure modes without written disposition.</td></tr>
+    <tr><td>5</td><td>WCCA accepted by TE</td><td>Test instrumentation accuracy and uncertainty confirmed adequate. Measurement margin (parameter tolerance minus test uncertainty) ≥ 4:1 ratio preferred. Violations documented and resolved.</td></tr>
+    <tr><td>6</td><td>FMEA Rev B accepted by TE for test coverage</td><td>All Critical and Catastrophic failure modes have a confirmed detection method. Zero unmitigated critical failure modes without written waiver.</td></tr>
+    <tr><td>7</td><td>HALT plan approved by DE and TE</td><td>Stress types, step schedule, FCO procedure, failure criteria, and FA disposition process formally agreed. DE accepts that stresses will exceed specification limits.</td></tr>
+    <tr><td>8</td><td>Bring-up procedure written and reviewed</td><td>TE-authored bring-up procedure reviewed by DE. Power sequencing, current limits, and safe-state entry confirmed. No prototype powered without an approved bring-up procedure.</td></tr>
+  </tbody>
+</table>
+
+<h2>Signatures — CDR</h2>
+<table class="sig-table">
+  <thead><tr><th>Test Engineering Lead</th><th>Design Engineering Lead</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="sig-block">Name: ________________________<br><br>Signature: ____________________<br><br>Date: _________________________</td>
+      <td class="sig-block">Name: ________________________<br><br>Signature: ____________________<br><br>Date: _________________________</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<!-- ─── TRR ─── -->
+<div class="review-header" id="trr">
+  <h1>04 — Test Readiness Review (TRR)</h1>
+  <div class="subtitle">Phase gate: Authorizes start of qualification testing &nbsp;|&nbsp; Gate owner: Test Engineering Lead</div>
+</div>
+
+<h2>Phase Description</h2>
+<p>TRR is the formal authorization to begin qualification testing. TRR is owned and chaired by the Test Engineering Lead. It is a professional commitment: signing TRR means TE asserts that the test procedure is approved and executable, the test article is configuration-controlled and build-equivalent to production intent, all test equipment is calibrated and adequate, and the anomaly disposition process is agreed and staffed.</p>
+<p>TRR also confirms the results of prototype bring-up and bench characterization. If prototype testing revealed design issues, TRR verifies those issues are resolved — or explicitly documents the open items and their acceptable risk disposition before qualification begins.</p>
+<p>From DE's perspective, TRR is the confirmation that the design delivered for qualification is build-equivalent to production intent, and that DE has accepted the anomaly disposition authority matrix — committing to response times when failures occur during testing.</p>
+
+<div class="warning-panel">
+<strong>No qualification testing begins without TRR closure.</strong> This is the most important TE-authored authorization in the program. Both TE Lead and DE Lead must sign.
+</div>
+
+<h2>Ownership Responsibilities</h2>
+<table>
+  <thead><tr><th>Test Engineering</th><th>Design Engineering</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>
+        <ul>
+          <li>Author, own, and present the TRR package</li>
+          <li>Confirm QTP is at approved revision — no open editorial or technical comments</li>
+          <li>Confirm all test equipment calibration certificates are current and on file</li>
+          <li>Confirm lab accreditation covers all test types in the QTP</li>
+          <li>Present prototype bring-up results: all anomalies dispositioned or formally accepted</li>
+          <li>Present test configuration: cable harness, load simulation, monitoring, safety controls</li>
+          <li>Issue and present the anomaly disposition authority matrix</li>
+          <li>Confirm test team roles, responsibilities, and qualifications</li>
+          <li>Present test schedule and customer witness plan</li>
+        </ul>
+      </td>
+      <td>
+        <ul>
+          <li>Confirm test article build-equivalence to production intent in writing</li>
+          <li>Confirm all prototype anomalies have been dispositioned or formally accepted</li>
+          <li>Accept anomaly disposition authority matrix: commit to response time for failure calls</li>
+          <li>Confirm firmware/software at qualification revision with change log reviewed</li>
+          <li>Confirm any design changes since CDR are incorporated and analysis updated</li>
+          <li>Provide updated BOM and as-built drawing package for qualification units</li>
+          <li>Confirm availability of DE engineering support during qualification testing</li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Design Checkpoints</h2>
+<ul>
+  <li>QTP at approved revision — signed by TE Lead; no open comments or deferred items</li>
+  <li>TVM at Rev C or higher — all requirements confirmed testable on qualification hardware</li>
+  <li>Test article configuration document issued: serial number, build state, BOM revision, SW revision</li>
+  <li>DE written confirmation of build-equivalence to production intent on file</li>
+  <li>All prototype bring-up anomalies formally dispositioned: corrective action complete, waived, or accepted risk</li>
+  <li>All test equipment identified, calibrated, and calibration certificates current</li>
+  <li>Lab accreditation certificates on file for all test types (chamber, EMC site, shock/vib table)</li>
+  <li>Measurement uncertainty analysis complete: all uncertainties within acceptable margins</li>
+  <li>Anomaly disposition authority matrix issued and accepted by DE</li>
+  <li>Customer witness schedule and access requirements confirmed (if applicable)</li>
+  <li>Test safety plan reviewed: hi-pot, shock/vib, high-current, and high-temperature hazards addressed</li>
+  <li>Data acquisition plan confirmed: sample rates, storage format, report template agreed</li>
+  <li>HALT execution planned and sequenced relative to qualification</li>
+  <li>Test team roles and responsibilities assigned; personnel qualified for each test type</li>
+  <li>Emergency stop and test abort criteria defined for each test type</li>
+</ul>
+
+<h2>Exit Criteria — TRR</h2>
+<table>
+  <thead><tr><th>#</th><th>Exit Criterion</th><th>Acceptance Standard</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>QTP at approved revision — no open items</td><td>QTP signed by TE Lead. DE has reviewed and acknowledged all test levels and pass/fail criteria. No editorial or technical comments deferred. Deviations from originally planned test methods are documented with rationale.</td></tr>
+    <tr><td>2</td><td>Test article build-equivalence confirmed in writing</td><td>DE Lead has signed a configuration statement confirming qualification units are representative of production intent. Any known deviations are documented and accepted by both parties.</td></tr>
+    <tr><td>3</td><td>All prototype anomalies dispositioned</td><td>No open anomalies from prototype bring-up that would invalidate qualification results. Corrective actions verified by TE or formally accepted as known residual risk with written DE concurrence.</td></tr>
+    <tr><td>4</td><td>All test equipment calibrated; uncertainty budget accepted</td><td>Calibration certificates on file. Measurement uncertainty less than 25% of the parameter's allowed tolerance (4:1 ratio) for all critical measurements.</td></tr>
+    <tr><td>5</td><td>Anomaly disposition authority matrix accepted by DE</td><td>Matrix defines Accept / Investigate / Redesign authority. DE Lead has signed and committed to response time ≤ 24 hours for critical anomalies during testing.</td></tr>
+    <tr><td>6</td><td>Lab accreditation and safety plan accepted</td><td>Lab accreditation certificates current for all test types. Safety plan reviewed — no unmitigated hazards. Test abort criteria defined for each test.</td></tr>
+    <tr><td>7</td><td>Test schedule and witness plan accepted</td><td>Customer witness requirements confirmed. Test schedule approved by program management.</td></tr>
+  </tbody>
+</table>
+
+<h2>Signatures — TRR</h2>
+<table class="sig-table">
+  <thead><tr><th>Test Engineering Lead</th><th>Design Engineering Lead</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="sig-block">Name: ________________________<br><br>Signature: ____________________<br><br>Date: _________________________</td>
+      <td class="sig-block">Name: ________________________<br><br>Signature: ____________________<br><br>Date: _________________________</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<!-- ─── FDR ─── -->
+<div class="review-header" id="fdr">
+  <h1>05 — Final Design Review (FDR)</h1>
+  <div class="subtitle">Phase gate: Closes the design and authorizes production &nbsp;|&nbsp; Gate owner: Joint TE + DE</div>
+</div>
+
+<h2>Phase Description</h2>
+<p>FDR is the formal close-out of the design and test program. It incorporates all qualification test results, HALT margin data, and any design changes made in response to testing. FDR establishes the production configuration baseline — the exact hardware, software, BOM, and drawing set that will be manufactured. After FDR, all changes require a formal Engineering Change Order (ECO/ECN).</p>
+<p>From TE's perspective, FDR confirms that the Qualification Test Report (QTR) is complete, all anomalies are resolved, the production configuration is verified, and the HASS profile is derived from and consistent with the HALT margins. The HASS Proof-of-Screen (POS) plan must be accepted before the first production lot ships.</p>
+<p>FDR is also the point where the ATP is finalized against the production-configuration hardware. Any changes to the production build state since CDR must be reflected in the ATP and verified to not invalidate prior acceptance data.</p>
+
+<div class="success-panel">
+<strong>After FDR, all changes are under ECO/ECN control.</strong> TE must be included in the ECO review process to assess test impact for any post-FDR design change.
+</div>
+
+<h2>Ownership Responsibilities</h2>
+<table>
+  <thead><tr><th>Test Engineering</th><th>Design Engineering</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>
+        <ul>
+          <li>Present completed Qualification Test Report (QTR): all results, anomaly dispositions, pass/fail summary</li>
+          <li>Present HALT margin report: OL and DL for all stress axes; design margin vs qualification envelope</li>
+          <li>Issue HASS profile proposal: derived from HALT margins, with stress levels and duration</li>
+          <li>Issue Proof-of-Screen (POS) plan: seeded fault types, detection requirements, life consumption estimate</li>
+          <li>Issue ATP Rev B (final): updated to reflect production configuration, customer-approved</li>
+          <li>Issue TVM final revision: all requirements show Verified or Formally Waived status</li>
+          <li>Confirm all test equipment, procedures, and lab resources are in place for production ATP</li>
+        </ul>
+      </td>
+      <td>
+        <ul>
+          <li>Confirm production configuration baseline: all post-qual design changes in drawings and BOM</li>
+          <li>Issue ECO/ECN for all design changes made after CDR; confirm test coverage for each change</li>
+          <li>Confirm HALT failure analysis is complete and all corrective actions verified</li>
+          <li>Accept HASS profile and POS plan: confirm stress levels acceptable for production hardware</li>
+          <li>Confirm firmware/software at production revision with release notes reviewed</li>
+          <li>Confirm manufacturing readiness: production BOM, assembly procedures, workmanship standards in place</li>
+          <li>Activate formal change control: no design changes after FDR without ECO/ECN review by TE</li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Design Checkpoints</h2>
+<ul>
+  <li>Qualification Test Report (QTR) complete: all test items closed, results recorded, pass/fail stated for each requirement</li>
+  <li>All qualification anomalies dispositioned: root cause documented, corrective action verified or formally waived</li>
+  <li>HALT Margin Report issued: OL and DL for all stress axes reviewed by both parties</li>
+  <li>All HALT failure analyses complete: root cause, corrective action, and re-verification documented for each finding</li>
+  <li>Production configuration baseline issued: BOM, drawing, and SW revisions locked under change control</li>
+  <li>All post-CDR design changes incorporated in controlled documents with ECO/ECN numbers referenced</li>
+  <li>HASS profile issued: stress levels (temp cycle range, ramp rate, vibration Grms) derived from HALT margins</li>
+  <li>Proof-of-Screen (POS) plan issued: seeded fault types, detection pass criteria, life consumption analysis</li>
+  <li>ATP Rev B (final) issued and customer-approved: all changes from production build state incorporated</li>
+  <li>TVM final revision issued: all requirements show Verified or Formally Waived status</li>
+  <li>Production ATP test equipment identified, calibrated, and in place for first unit</li>
+  <li>HASS chamber and production test station capacity confirmed for planned production rate</li>
+  <li>First Article Inspection (FAI) plan agreed for production units</li>
+  <li>Certificate of Conformance (CoC) template and signatory process confirmed</li>
+  <li>No open critical or major findings without formal program-level waiver with risk acceptance signatures</li>
+</ul>
+
+<h2>Exit Criteria — FDR</h2>
+<table>
+  <thead><tr><th>#</th><th>Exit Criterion</th><th>Acceptance Standard</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>QTR complete — all requirements verified or formally waived</td><td>QTR signed by TE Lead. All requirements in TVM show status of Complete or Formally Waived. No open qualification test items. Waived items have documented rationale and DE + TE + PM sign-off.</td></tr>
+    <tr><td>2</td><td>All qualification and HALT anomalies dispositioned and closed</td><td>Every anomaly has a documented root cause, corrective action, and re-verification result. Reproducible anomalies cannot be closed by analysis alone — re-test required. Both TE and DE must sign anomaly closure.</td></tr>
+    <tr><td>3</td><td>HALT Margin Report accepted by both parties</td><td>OL and DL documented for all stress axes. Margin between qualification test levels and HALT OL confirmed adequate (minimum 1.5× preferred). Axes without adequate margin are formally documented as program risk.</td></tr>
+    <tr><td>4</td><td>HASS profile accepted by DE and TE</td><td>HASS stress levels at or below 50% of HALT Operating Limits for all axes. Duration per cycle consistent with life consumption analysis. DE has confirmed stress levels are safe for production hardware.</td></tr>
+    <tr><td>5</td><td>Proof-of-Screen plan accepted and scheduled</td><td>POS plan reviewed and accepted by both parties. POS scheduled before first production lot ships. Seeded fault types and detection criteria agreed. Life consumption analysis accepted.</td></tr>
+    <tr><td>6</td><td>Production configuration baseline locked under change control</td><td>BOM, drawings, and software at production revision. All post-CDR changes under ECO/ECN. Change control active — no further changes without formal ECO review and TE impact assessment.</td></tr>
+    <tr><td>7</td><td>ATP Rev B finalized and customer-approved</td><td>ATP reflects production build state. Customer has reviewed and approved. All acceptance limits confirmed achievable on production hardware and consistent with QTP results.</td></tr>
+    <tr><td>8</td><td>No open critical findings</td><td>Zero open Critical findings. All Major findings dispositioned with corrective action verified. Minor findings may remain open with documented tracking plan and agreed closure date.</td></tr>
+  </tbody>
+</table>
+
+<h2>Signatures — FDR</h2>
+<table class="sig-table">
+  <thead><tr><th>Test Engineering Lead</th><th>Design Engineering Lead</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="sig-block">Name: ________________________<br><br>Signature: ____________________<br><br>Date: _________________________</td>
+      <td class="sig-block">Name: ________________________<br><br>Signature: ____________________<br><br>Date: _________________________</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<!-- ─── Revision History ─── -->
+<h1 id="revhistory">Revision History</h1>
+<table>
+  <thead><tr><th>Rev</th><th>Date</th><th>Author</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>1.0</td><td>___________</td><td>TE Lead / DE Lead</td><td>Initial release</td></tr>
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>
